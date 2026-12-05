@@ -1,0 +1,90 @@
+import { useEffect, useState } from 'react';
+import { NavLink, useLocation } from 'react-router-dom';
+import { motion } from 'framer-motion';
+import {
+  LayoutDashboard, KanbanSquare, Users, CalendarCheck,
+  Building2, FileBarChart, Settings, PhoneCall, ChevronsLeft, ChevronsRight,
+} from 'lucide-react';
+import { useTheme } from '@/lib/theme';
+import { Sun, Moon } from 'lucide-react';
+
+const NAV = [
+  { to: '/', label: 'Dashboard', icon: LayoutDashboard },
+  { to: '/pipeline', label: 'Pipeline', icon: KanbanSquare },
+  { to: '/leads', label: 'Leads', icon: Users },
+  { to: '/tasks', label: 'Today', icon: CalendarCheck },
+  { to: '/calls', label: 'Calls', icon: PhoneCall },
+  { to: '/inventory', label: 'Inventory', icon: Building2 },
+  { to: '/reports', label: 'Reports', icon: FileBarChart },
+  { to: '/settings', label: 'Settings', icon: Settings },
+];
+
+export function Sidebar() {
+  const [collapsed, setCollapsed] = useState(false);
+  const { theme, toggle } = useTheme();
+  const location = useLocation();
+
+  useEffect(() => {
+    const saved = localStorage.getItem('dwaar-sidebar');
+    if (saved === 'collapsed') setCollapsed(true);
+  }, []);
+
+  const toggleCollapse = () => {
+    setCollapsed((c) => {
+      localStorage.setItem('dwaar-sidebar', c ? 'open' : 'collapsed');
+      return !c;
+    });
+  };
+
+  return (
+    <motion.aside
+      animate={{ width: collapsed ? 68 : 232 }}
+      transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+      className="hidden md:flex flex-col shrink-0 border-r border-hairline surface h-screen sticky top-0"
+    >
+      <div className="flex items-center gap-3 px-5 h-16">
+        <span className="font-display text-2xl text-accent tracking-wide">D</span>
+        {!collapsed && (
+          <span className="font-display text-xl tracking-wide">Dwaar</span>
+        )}
+      </div>
+      <nav className="flex-1 px-3 py-4 space-y-1" aria-label="Main">
+        {NAV.map(({ to, label, icon: Icon }) => {
+          const isActive = to === '/' ? location.pathname === '/' : location.pathname.startsWith(to);
+          return (
+            <NavLink
+              key={to}
+              to={to}
+              title={label}
+              className={`flex items-center gap-3 rounded-tile px-3 py-2.5 text-sm transition-colors ${
+                isActive
+                  ? 'bg-accent-soft text-accent font-medium'
+                  : 'text-muted hover:text-[var(--text)] hover:bg-accent-soft'
+              }`}
+            >
+              <Icon size={18} strokeWidth={1.75} />
+              {!collapsed && label}
+            </NavLink>
+          );
+        })}
+      </nav>
+      <div className="px-3 pb-4 space-y-1">
+        <button
+          onClick={toggle}
+          className="w-full flex items-center gap-3 rounded-tile px-3 py-2.5 text-sm text-muted hover:bg-accent-soft hover:text-[var(--text)] transition-colors"
+        >
+          {theme === 'dark' ? <Sun size={18} strokeWidth={1.75} /> : <Moon size={18} strokeWidth={1.75} />}
+          {!collapsed && (theme === 'dark' ? 'Light theme' : 'Dark theme')}
+        </button>
+        <button
+          onClick={toggleCollapse}
+          aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+          className="w-full flex items-center gap-3 rounded-tile px-3 py-2.5 text-sm text-muted hover:bg-accent-soft hover:text-[var(--text)] transition-colors"
+        >
+          {collapsed ? <ChevronsRight size={18} /> : <ChevronsLeft size={18} />}
+          {!collapsed && 'Collapse'}
+        </button>
+      </div>
+    </motion.aside>
+  );
+}

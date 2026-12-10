@@ -6,12 +6,10 @@ import {
 import type { DragEndEvent, DragStartEvent } from '@dnd-kit/core';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
-import { Card, CardHeader } from '@/components/ui/Card';
-import { EmptyState, Skeleton, ErrorState } from '@/components/ui/EmptyState';
+import { EmptyState, Skeleton } from '@/components/ui/EmptyState';
 import { PageFade } from '@/components/ui/motion';
 import { STAGE_ORDER, STAGE_LABELS } from '@/components/ui/StageBadge';
 import { supabase } from '@/lib/supabase';
-import { formatINR } from '@/lib/format';
 import type { Lead, StageKey } from '@/types/domain';
 
 export function Pipeline() {
@@ -271,7 +269,6 @@ function LostReasonModal({
   onConfirm: (reason: string) => void;
   onCancel: () => void;
 }) {
-  const [reason, setReason] = useState('');
   const reasons = ['Budget mismatch', 'Chose a competitor', 'Not reachable', 'Timeline deferred', 'Other'];
   return (
     <motion.div
@@ -300,15 +297,12 @@ function LostReasonModal({
             <button
               key={r}
               onClick={() => onConfirm(r)}
-              className={`w-full text-left rounded-tile border border-hairline px-4 py-2.5 text-sm transition-colors hover:bg-accent-soft ${
-                reason === r ? 'bg-accent-soft' : ''
-              }`}
+              className="w-full text-left rounded-tile border border-hairline px-4 py-2.5 text-sm transition-colors hover:bg-accent-soft"
             >
               {r}
             </button>
           ))}
         </div>
-        {reason === 'Other' && null}
       </motion.div>
     </motion.div>
   );

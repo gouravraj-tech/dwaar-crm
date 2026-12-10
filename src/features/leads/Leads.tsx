@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Search, Phone, Plus } from 'lucide-react';
+import { Search, Plus } from 'lucide-react';
 import { Card } from '@/components/ui/Card';
 import { EmptyState, Skeleton, ErrorState } from '@/components/ui/EmptyState';
 import { StageBadge, STAGE_LABELS } from '@/components/ui/StageBadge';

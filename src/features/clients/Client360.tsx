@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Phone, MessageSquare, Mail, MapPin, FileText, Upload, Pencil, X, Check } from 'lucide-react';
+import { ArrowLeft, Phone, MessageSquare, Mail, FileText, Upload, Pencil, X, Check } from 'lucide-react';
 import { Card, CardHeader } from '@/components/ui/Card';
 import { StageBadge } from '@/components/ui/StageBadge';
 import { TimelineItem } from '@/components/ui/TimelineItem';

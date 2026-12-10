@@ -4,9 +4,12 @@ import { motion } from 'framer-motion';
 import {
   LayoutDashboard, KanbanSquare, Users, CalendarCheck,
   Building2, FileBarChart, Settings, PhoneCall, ChevronsLeft, ChevronsRight,
+  LogOut,
 } from 'lucide-react';
 import { useTheme } from '@/lib/theme';
 import { Sun, Moon } from 'lucide-react';
+import { useAuth } from '@/features/auth/authContext';
+import { useNavigate } from 'react-router-dom';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -23,6 +26,8 @@ export function Sidebar() {
   const [collapsed, setCollapsed] = useState(false);
   const { theme, toggle } = useTheme();
   const location = useLocation();
+  const navigate = useNavigate();
+  const { user, signOut } = useAuth();
 
   useEffect(() => {
     const saved = localStorage.getItem('dwaar-sidebar');
@@ -69,6 +74,25 @@ export function Sidebar() {
         })}
       </nav>
       <div className="px-3 pb-4 space-y-1">
+        <button
+          onClick={async () => {
+            try {
+              await signOut();
+            } finally {
+              navigate('/login', { replace: true });
+            }
+          }}
+          title={user?.email ? `Sign out (${user.email})` : 'Sign out'}
+          className="w-full flex items-center gap-3 rounded-tile px-3 py-2.5 text-sm text-muted hover:bg-accent-soft hover:text-[var(--text)] transition-colors"
+        >
+          <LogOut size={18} strokeWidth={1.75} />
+          {!collapsed && (
+            <span className="flex min-w-0 flex-col items-start leading-tight">
+              <span>Sign out</span>
+              <span className="max-w-[165px] truncate text-xs text-[#9A968C]">{user?.email}</span>
+            </span>
+          )}
+        </button>
         <button
           onClick={toggle}
           className="w-full flex items-center gap-3 rounded-tile px-3 py-2.5 text-sm text-muted hover:bg-accent-soft hover:text-[var(--text)] transition-colors"

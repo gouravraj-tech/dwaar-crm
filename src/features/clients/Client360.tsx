@@ -7,6 +7,7 @@ import { TimelineItem } from '@/components/ui/TimelineItem';
 import { EmptyState, Skeleton, ErrorState } from '@/components/ui/EmptyState';
 import { PageFade } from '@/components/ui/motion';
 import { TaskComposer } from '@/features/tasks/TaskComposer';
+import { MatchingProjects } from '@/features/inventory/Matching';
 import { StatTile } from '@/components/ui/StatTile';
 import { supabase } from '@/lib/supabase';
 import { formatDateTime, formatINR, isOverdue, initialsOf, normalizePhone } from '@/lib/format';
@@ -42,13 +43,13 @@ export function Client360() {
     setLoading(true);
     setError(null);
     const [leadRes, reqRes, actRes, docRes, taskRes] = await Promise.all([
-      supabase.from('leads').select('*').eq('id', leadId).maybeSingle(),
+      supabase.from('leads').select('*').eq('id', leadId).is('deleted_at', null).maybeSingle(),
       supabase.from('requirements').select('*').eq('lead_id', leadId).maybeSingle(),
       supabase.from('activities').select('*').eq('lead_id', leadId).order('occurred_at', { ascending: false }),
       supabase.from('documents').select('*').eq('lead_id', leadId).is('deleted_at', null).order('created_at', { ascending: false }),
       supabase.from('tasks').select('id', { count: 'exact', head: true }).eq('lead_id', leadId).eq('status', 'open'),
     ]);
-    if (leadRes.error || actRes.error || docRes.error || taskRes.error) {
+    if (leadRes.error || reqRes.error || actRes.error || docRes.error || taskRes.error) {
       setError('Could not load this client. Please try again.');
       setLoading(false);
       return;
@@ -200,6 +201,8 @@ export function Client360() {
               )}
             </div>
           </Card>
+
+          <MatchingProjects leadId={lead.id} requirement={requirement} onSaved={load} />
 
           {lead.next_follow_up && (
             <Card className="border-accent" style={{ borderColor: 'var(--accent)' }}>

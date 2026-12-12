@@ -6,6 +6,7 @@ import { StageBadge } from '@/components/ui/StageBadge';
 import { TimelineItem } from '@/components/ui/TimelineItem';
 import { EmptyState, Skeleton, ErrorState } from '@/components/ui/EmptyState';
 import { PageFade } from '@/components/ui/motion';
+import { TaskComposer } from '@/features/tasks/TaskComposer';
 import { StatTile } from '@/components/ui/StatTile';
 import { supabase } from '@/lib/supabase';
 import { formatDateTime, formatINR, isOverdue, initialsOf, normalizePhone } from '@/lib/format';
@@ -30,6 +31,7 @@ export function Client360() {
   const [loading, setLoading] = useState(true);
   const [noteOpen, setNoteOpen] = useState(false);
   const [reqEdit, setReqEdit] = useState(false);
+  const [taskOpen, setTaskOpen] = useState(false);
 
   const load = useCallback(async () => {
     if (!supabase || !leadId) {
@@ -210,6 +212,16 @@ export function Client360() {
               </div>
             </Card>
           )}
+
+          <Card>
+            <div className="px-6 py-5">
+              <div className="flex items-center justify-between gap-3">
+                <div><p className="label-caps">Follow-up</p><p className="text-sm text-muted mt-1">Schedule a call, message, or visit</p></div>
+                <button onClick={() => setTaskOpen((open) => !open)} className="min-h-11 rounded-pill border border-hairline px-4 text-sm hover:bg-accent-soft">{taskOpen ? 'Close' : 'New task'}</button>
+              </div>
+              {taskOpen && <div className="mt-4"><TaskComposer leadId={lead.id} onClose={() => { setTaskOpen(false); void load(); }} /></div>}
+            </div>
+          </Card>
 
           <Card>
             <CardHeader title="Documents" subtitle="Shared files and agreements" />

@@ -56,20 +56,32 @@ export function Pipeline() {
   }, [leads]);
 
   const moveLead = useCallback(
-    async (lead: Lead, stage: StageKey) => {
+    async (lead: Lead, stage: StageKey, lostReason: string | null = null) => {
       if (lead.stage === stage) return;
+      const previous = lead;
       setLeads((prev) =>
-        (prev ?? []).map((l) => (l.id === lead.id ? { ...l, stage } : l)),
+        (prev ?? []).map((l) => (l.id === lead.id ? { ...l, stage, lost_reason: stage === 'lost' ? lostReason : null } : l)),
       );
       const { error: err } = await supabase!
         .from('leads')
-        .update({ stage, updated_at: new Date().toISOString() })
+        .update({ stage, lost_reason: stage === 'lost' ? lostReason : null, updated_at: new Date().toISOString() })
         .eq('id', lead.id);
       if (err) {
+        if (import.meta.env.DEV) console.error('Pipeline stage update failed:', err.message);
         setLeads((prev) =>
-          (prev ?? []).map((l) => (l.id === lead.id ? { ...l, stage: lead.stage } : l)),
+          (prev ?? []).map((l) => (l.id === lead.id ? previous : l)),
         );
         setError('Stage change failed to save. The board has been restored.');
+        return;
+      }
+      if (stage === 'lost') {
+        const { error: activityError } = await supabase!
+          .from('activities')
+          .insert({ lead_id: lead.id, kind: 'stage', title: 'Moved to Lost', body: lostReason });
+        if (activityError) {
+          if (import.meta.env.DEV) console.error('Pipeline activity insert failed:', activityError.message);
+          setError('The lead was marked lost, but its activity could not be recorded.');
+        }
       }
     },
     [],
@@ -99,12 +111,6 @@ export function Pipeline() {
     if (overId === 'lost' && lead.stage !== 'lost') {
       setLostPrompt({ lead, over: overId });
       return;
-    }
-    if (lead.lost_reason && overId !== 'lost') {
-      supabase!.from('leads').update({ lost_reason: null }).eq('id', lead.id);
-      setLeads((prev) =>
-        (prev ?? []).map((l) => (l.id === lead.id ? { ...l, lost_reason: null } : l)),
-      );
     }
     moveLead(lead, overId);
   };
@@ -156,16 +162,10 @@ export function Pipeline() {
           <LostReasonModal
             lead={lostPrompt.lead}
             onCancel={() => setLostPrompt(null)}
-            onConfirm={(reason) => {
+            onConfirm={async (reason) => {
               const { lead } = lostPrompt;
               setLostPrompt(null);
-              setLeads((prev) =>
-                (prev ?? []).map((l) => (l.id === lead.id ? { ...l, stage: 'lost' as StageKey, lost_reason: reason } : l)),
-              );
-              supabase!
-                .from('leads')
-                .update({ stage: 'lost', lost_reason: reason, updated_at: new Date().toISOString() })
-                .eq('id', lead.id);
+              await moveLead(lead, 'lost', reason);
             }}
           />
         )}
@@ -266,10 +266,13 @@ function LostReasonModal({
   onCancel,
 }: {
   lead: Lead;
-  onConfirm: (reason: string) => void;
+  onConfirm: (reason: string) => void | Promise<void>;
   onCancel: () => void;
 }) {
   const reasons = ['Budget mismatch', 'Chose a competitor', 'Not reachable', 'Timeline deferred', 'Other'];
+  const [selectedReason, setSelectedReason] = useState<string | null>(null);
+  const [otherReason, setOtherReason] = useState('');
+  const reason = selectedReason === 'Other' ? otherReason.trim() : selectedReason;
   return (
     <motion.div
       className="fixed inset-0 z-50 flex items-center justify-center px-4"
@@ -296,12 +299,32 @@ function LostReasonModal({
           {reasons.map((r) => (
             <button
               key={r}
-              onClick={() => onConfirm(r)}
-              className="w-full text-left rounded-tile border border-hairline px-4 py-2.5 text-sm transition-colors hover:bg-accent-soft"
+              type="button"
+              onClick={() => setSelectedReason(r)}
+              aria-pressed={selectedReason === r}
+              className={`w-full text-left rounded-tile border border-hairline px-4 py-2.5 text-sm transition-colors hover:bg-accent-soft ${selectedReason === r ? 'bg-accent-soft' : ''}`}
             >
               {r}
             </button>
           ))}
+          {selectedReason === 'Other' && (
+            <input
+              autoFocus
+              value={otherReason}
+              onChange={(event) => setOtherReason(event.target.value)}
+              aria-label="Other lost reason"
+              placeholder="Enter the reason"
+              className="w-full rounded-tile border border-hairline bg-transparent px-4 py-2.5 text-sm"
+            />
+          )}
+          <button
+            type="button"
+            disabled={!reason}
+            onClick={() => reason && onConfirm(reason)}
+            className="w-full rounded-tile bg-accent px-4 py-2.5 text-sm font-medium text-white disabled:opacity-50"
+          >
+            Save reason
+          </button>
         </div>
       </motion.div>
     </motion.div>

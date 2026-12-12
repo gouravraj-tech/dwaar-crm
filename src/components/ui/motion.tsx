@@ -1,14 +1,15 @@
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import type { ReactNode } from 'react';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
 export function PageFade({ children }: { children: ReactNode }) {
+  const reduceMotion = useReducedMotion();
   return (
     <motion.div
-      initial={{ opacity: 0, y: 8 }}
+      initial={reduceMotion ? false : { opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: EASE }}
+      transition={{ duration: reduceMotion ? 0 : 0.22, ease: EASE }}
     >
       {children}
     </motion.div>

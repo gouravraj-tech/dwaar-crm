@@ -7,7 +7,7 @@ import { Pipeline } from '@/features/pipeline/Pipeline';
 import { Leads } from '@/features/leads/Leads';
 import { Today } from '@/features/tasks/Today';
 import { Calls } from '@/features/calls/Calls';
-import { Inventory } from '@/features/inventory/Inventory';
+import { Inventory, ProjectDetail } from '@/features/inventory/Inventory';
 import { Reports } from '@/features/reports/Reports';
 import { Settings } from '@/features/settings/Settings';
 import { Client360 } from '@/features/clients/Client360';
@@ -31,6 +31,7 @@ export function Shell() {
               <Route path="/calls" element={<Calls />} />
               <Route path="/calls/:id" element={<CallDetail />} />
               <Route path="/inventory" element={<Inventory />} />
+              <Route path="/inventory/projects/:id" element={<ProjectDetail />} />
               <Route path="/reports" element={<Reports />} />
               <Route path="/settings" element={<Settings />} />
               <Route path="/clients/:leadId" element={<Client360 />} />

@@ -9,3 +9,13 @@
 - Kept `leads.next_follow_up` synchronized from active tasks after create, complete, snooze, and delete. Task and lead updates set `updated_at` explicitly, and failed writes surface an error and roll back task changes where possible.
 - Updated page motion to honor `prefers-reduced-motion`.
 - Verification: `npm run typecheck` passed. `npm run lint` passed with five pre-existing warnings in `CommandPalette.tsx`, `StageBadge.tsx`, and `theme.tsx`.
+
+## Phase 6 — Inventory
+
+- Implemented Projects, Builders, and Units tabs at `/inventory` with search/filtering, status and availability controls, summary counts, loading skeletons, retryable errors, and empty-state actions.
+- Added builder and project CRUD with soft deletion, unique-builder feedback, project price validation, project details, unit CRUD/duplicate checks, bulk unit generation, and price-list copy/export.
+- Added one shared pure project matching scorer for Client 360 and project details. Matching writes project interest and a system activity with rollback on activity-write failure.
+- Checked repository migrations and the configured Supabase Storage bucket list; there are no buckets. Added private signed brochure link handling and the no-bucket message; upload remains hidden until a private bucket exists.
+- No database schema or package changes.
+- Verification: `npm run typecheck` passed. `npm run lint` passed with five pre-existing warnings in `CommandPalette.tsx`, `StageBadge.tsx`, and `theme.tsx`.
+- Known issue: The configured Supabase project has no Storage buckets. Create a private `project-brochures` bucket before enabling PDF upload.

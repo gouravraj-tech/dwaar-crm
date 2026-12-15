@@ -1,5 +1,12 @@
 # Dwaar CRM progress
 
+## Phase 7 — Call intelligence API
+
+- Added a Python FastAPI service under `api/` that uses the existing Supabase schema and private `call-recordings` bucket; the existing sample audio remains untouched.
+- Added shared-secret webhook verification, an idempotent `fake` telephony adapter, an explicitly incomplete `generic` adapter, API retry authentication, development simulation, a polling worker, STT/LLM provider interfaces, call summary validation, and CRM activity/task write-back.
+- Added provider configuration and setup documentation. `leads.phone` follows the frontend's `+91` ten-digit format for Indian caller numbers, with matching by the last ten digits.
+- Created `api/.venv` with Python 3.12.16, installed pinned requirements, and verified all 10 API tests pass. Python compile check passed.
+
 ## Phase 5 — Follow-ups + Today
 
 - Implemented the Today view at `/tasks` with Overdue, Today, and next-seven-days sections, a sticky summary strip, loading/error states, and a gold Today count in the sidebar.

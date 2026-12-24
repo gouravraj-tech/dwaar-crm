@@ -5,8 +5,9 @@ from app.providers.llm.base import SummaryProvider
 
 class GeminiSummary(SummaryProvider):
     name = "gemini"
-    model = "gemini-2.0-flash"
-    def __init__(self, api_key: str): self.client = genai.Client(api_key=api_key)
+    def __init__(self, api_key: str, model: str):
+        self.client = genai.Client(api_key=api_key)
+        self.model = model
     async def summarize_raw(self, prompt: str) -> str:
         response = await self.client.aio.models.generate_content(model=self.model, contents=prompt,
             config=types.GenerateContentConfig(response_mime_type="application/json"))

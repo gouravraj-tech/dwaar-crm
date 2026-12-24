@@ -26,11 +26,11 @@ async def lifespan(app: FastAPI):
         missing.append("GROQ_API_KEY (required by STT_PROVIDER=groq)")
     if missing: raise RuntimeError("Missing required environment variables: " + ", ".join(missing))
     providers = {}
-    if settings.gemini_api_key: providers["gemini"] = GeminiSummary(settings.gemini_api_key)
+    if settings.gemini_api_key: providers["gemini"] = GeminiSummary(settings.gemini_api_key, settings.gemini_model)
     if settings.groq_api_key:
         from app.providers.llm.groq import GroqSummary
-        providers["groq"] = GroqSummary(settings.groq_api_key)
-    if settings.openrouter_api_key: providers["openrouter"] = OpenRouterSummary(settings.openrouter_api_key)
+        providers["groq"] = GroqSummary(settings.groq_api_key, settings.groq_llm_model)
+    if settings.openrouter_api_key: providers["openrouter"] = OpenRouterSummary(settings.openrouter_api_key, settings.openrouter_model)
     if not any(name in providers for name in settings.llm_order):
         missing.append("at least one LLM API key in LLM_PROVIDER_ORDER")
     if missing:

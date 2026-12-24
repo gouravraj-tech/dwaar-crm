@@ -15,8 +15,11 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:5173"
     stt_provider: Literal["groq", "faster_whisper"] = "groq"
     groq_api_key: str = ""
+    groq_llm_model: str = "llama-3.3-70b-versatile"
     gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.8-flash"
     openrouter_api_key: str = ""
+    openrouter_model: str = "openai/gpt-4o-mini"
     llm_provider_order: str = "gemini,groq,openrouter"
     recording_max_mb: int = 25
     worker_poll_seconds: float = 5
